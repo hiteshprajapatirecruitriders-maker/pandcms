@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered P&C Insurance - Executive Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #48bb78;
+            --danger: #f56565;
+            --warning: #ed8936;
+            --info: #4299e1;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --white: #ffffff;
+            --gray: #718096;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .dashboard-wrapper {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease;
+        }
+        
+        .dashboard-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .dashboard-title h1 {
+            color: var(--dark);
+            font-size: 36px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .dashboard-title .logo {
+            font-size: 48px;
+        }
+        
+        .dashboard-meta {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .meta-label {
+            color: var(--gray);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .meta-value {
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .nav-tab {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .nav-tab .icon {
+            font-size: 20px;
+        }
+        
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .kpi-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+        }
+        
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .kpi-icon {
+            font-size: 36px;
+            opacity: 0.8;
+        }
+        
+        .kpi-trend {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .trend-up {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .trend-down {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .kpi-title {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        
+        .kpi-subtitle {
+            color: var(--gray);
+            font-size: 13px;
+        }
+        
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            animation: fadeInUp 1s ease;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .chart-title {
+            color: var(--dark);
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-filters {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chart-filter-btn {
+            padding: 6px 16px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .chart-filter-btn:hover,
+        .chart-filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        /* Data Table */
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            animation: fadeInUp 1.2s ease;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-title {
+            color: var(--dark);
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .table-search {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 300px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+        }
+        
+        .data-table thead {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .data-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: var(--dark);
+        }
+        
+        .data-table tbody tr:hover {
+            background: #f7fafc;
+            transition: all 0.2s;
+        }
+        
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-active { background: #c6f6d5; color: #22543d; }
+        .status-pending { background: #fef5e7; color: #7d6608; }
+        .status-settled { background: #bee3f8; color: #2c5282; }
+        .status-rejected { background: #fed7d7; color: #742a2a; }
+        .fraud-high { background: #feb2b2; color: #742a2a; font-weight: 700; }
+        .fraud-medium { background: #feebc8; color: #7c2d12; }
+        .fraud-low { background: #c6f6d5; color: #22543d; }
+        
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-right: 20px;
+        }
+        
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-title h1 {
+                font-size: 24px;
+            }
+            
+            .kpi-value {
+                font-size: 32px;
+            }
+        }
+        
+        /* ML Model Info Banner */
+        .ml-banner {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .ml-banner-content h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .ml-banner-stats {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .ml-stat {
+            text-align: center;
+        }
+        
+        .ml-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .ml-stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>
+                    <span class="logo">🚀</span>
+                    AI-Powered P&C Insurance Analytics
+                </h1>
+            </div>
+            <div class="dashboard-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Last Updated</span>
+                    <span class="meta-value" id="lastUpdated">Loading...</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Data Points</span>
+                    <span class="meta-value">4,000+</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">ML Model Version</span>
+                    <span class="meta-value">v1.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="overview">
+                <span class="icon">📊</span> Executive Overview
+            </button>
+            <button class="nav-tab" data-tab="policies">
+                <span class="icon">📋</span> Policy Analytics
+            </button>
+            <button class="nav-tab" data-tab="claims">
+                <span class="icon">🔧</span> Claims Intelligence
+            </button>
+            <button class="nav-tab" data-tab="fraud">
+                <span class="icon">🔍</span> Fraud Detection AI
+            </button>
+            <button class="nav-tab" data-tab="financial">
+                <span class="icon">💰</span> Financial Performance
+            </button>
+            <button class="nav-tab" data-tab="agents">
+                <span class="icon">👥</span> Agent Performance
+            </button>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard-content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>Loading dashboard data...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard Data (In production, fetch from API)
+        const dashboardData = {
+            kpis: {
+                totalPolicies: 1000,
+                activePolicies: 750,
+                totalPremium: 3850000,
+                avgPremium: 3850,
+                totalClaims: 1000,
+                pendingClaims: 245,
+                settledClaims: 220,
+                avgClaimAmount: 15250,
+                lossRatio: 58.4,
+                combinedRatio: 93.4,
+                fraudDetectionRate: 92.5,
+                fraudCases: 48,
+                fraudAmountSaved: 2850000,
+                totalCustomers: 1000,
+                avgCreditScore: 715,
+                totalAgents: 50,
+                agentProductivity: 20
+            },
+            trends: {
+                policyGrowth: [72, 85, 98, 92, 115, 105, 120, 108, 125, 118, 135, 142],
+                premiumTrend: [285000, 325000, 368000, 342000, 415000, 395000, 445000, 418000, 465000, 448000, 492000, 512000],
+                claimsTrend: [165000, 188000, 195000, 178000, 225000, 208000, 235000, 215000, 245000, 232000, 258000, 268000],
+                fraudDetected: [5, 8, 6, 9, 7, 12, 10, 13, 11, 15, 14, 18],
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+            },
+            policies: {
+                byType: {
+                    labels: ['Auto', 'Home', 'Renters', 'Commercial Property', 'Business Liability'],
+                    counts: [380, 285, 145, 125, 65],
+                    premiums: [1450000, 1280000, 385000, 520000, 215000]
+                },
+                byStatus: {
+                    labels: ['Active', 'Pending', 'Expired', 'Cancelled'],
+                    data: [750, 125, 85, 40]
+                }
+            },
+            claims: {
+                byStatus: {
+                    labels: ['Filed', 'Under Review', 'Investigating', 'Approved', 'Rejected', 'Settled', 'Closed'],
+                    data: [85, 155, 90, 125, 65, 220, 160]
+                },
+                byType: {
+                    labels: ['Auto Accident', 'Fire', 'Theft', 'Water Damage', 'Vandalism', 'Natural Disaster', 'Other'],
+                    data: [285, 142, 165, 128, 98, 115, 67]
+                }
+            },
+            fraud: {
+                highRiskClaims: [
+                    { id: 'CLM-895432', customer: 'Robert Johnson', type: 'Fire', amount: 68000, score: 9.2, status: 'Under Review' },
+                    { id: 'CLM-895431', customer: 'Linda Martinez', type: 'Auto Accident', amount: 45000, score: 8.8, status: 'Investigating' },
+                    { id: 'CLM-895430', customer: 'James Wilson', type: 'Theft', amount: 38000, score: 8.5, status: 'Under Review' },
+                    { id: 'CLM-895429', customer: 'Patricia Brown', type: 'Water Damage', amount: 32000, score: 8.1, status: 'Filed' },
+                    { id: 'CLM-895428', customer: 'Michael Davis', type: 'Vandalism', amount: 22000, score: 7.8, status: 'Under Review' }
+                ]
+            },
+            agents: {
+                topPerformers: [
+                    { rank: 1, name: 'Sarah Johnson', region: 'Northeast', policies: 165, premium: 528000, rating: 4.9 },
+                    { rank: 2, name: 'Michael Chen', region: 'West', policies: 158, premium: 512000, rating: 4.8 },
+                    { rank: 3, name: 'Emily Davis', region: 'Southeast', policies: 142, premium: 485000, rating: 4.7 },
+                    { rank: 4, name: 'David Wilson', region: 'Midwest', policies: 138, premium: 465000, rating: 4.6 },
+                    { rank: 5, name: 'Jennifer Martinez', region: 'Southwest', policies: 132, premium: 445000, rating: 4.6 }
+                ]
+            }
+        };
+
+        // Update timestamp
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                loadTab(tab.dataset.tab);
+            });
+        });
+
+        // Chart Storage
+        const charts = {};
+
+        // Utility Functions
+        function formatCurrency(value) {
+            return '$' + value.toLocaleString();
+        }
+
+        function formatPercent(value) {
+            return value.toFixed(1) + '%';
+        }
+
+        function destroyAllCharts() {
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+        }
+
+        // Load Tab Content
+        function loadTab(tabName) {
+            destroyAllCharts();
+            const content = document.getElementById('dashboard-content');
+            
+            switch(tabName) {
+                case 'overview':
+                    content.innerHTML = renderOverview();
+                    setTimeout(initOverviewCharts, 100);
+                    break;
+                case 'policies':
+                    content.innerHTML = renderPolicies();
+                    setTimeout(initPolicyCharts, 100);
+                    break;
+                case 'claims':
+                    content.innerHTML = renderClaims();
+                    setTimeout(initClaimCharts, 100);
+                    break;
+                case 'fraud':
+                    content.innerHTML = renderFraud();
+                    setTimeout(initFraudCharts, 100);
+                    break;
+                case 'financial':
+                    content.innerHTML = renderFinancial();
+                    setTimeout(initFinancialCharts, 100);
+                    break;
+                case 'agents':
+                    content.innerHTML = renderAgents();
+                    break;
+            }
+        }
+
+        // Render Functions
+        function renderOverview() {
+            return `
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">📋</span>
+                            <span class="kpi-trend trend-up">↑ 12.5%</span>
+                        </div>
+                        <div class="kpi-title">Active Policies</div>
+                        <div class="kpi-value">${dashboardData.kpis.activePolicies.toLocaleString()}</div>
+                        <div class="kpi-subtitle">of ${dashboardData.kpis.totalPolicies.toLocaleString()} total</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">💰</span>
+                            <span class="kpi-trend trend-up">↑ 18.3%</span>
+                        </div>
+                        <div class="kpi-title">Total Premium Revenue</div>
+                        <div class="kpi-value">${formatCurrency((dashboardData.kpis.totalPremium / 1000000).toFixed(2))}M</div>
+                        <div class="kpi-subtitle">Avg: ${formatCurrency(dashboardData.kpis.avgPremium)}</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">🔧</span>
+                            <span class="kpi-trend trend-down">↓ 22%</span>
+                        </div>
+                        <div class="kpi-title">Pending Claims</div>
+                        <div class="kpi-value">${dashboardData.kpis.pendingClaims}</div>
+                        <div class="kpi-subtitle">${dashboardData.kpis.settledClaims} settled this month</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">📊</span>
+                            <span class="kpi-trend trend-up">↓ 4.2%</span>
+                        </div>
+                        <div class="kpi-title">Loss Ratio</div>
+                        <div class="kpi-value">${formatPercent(dashboardData.kpis.lossRatio)}</div>
+                        <div class="kpi-subtitle">Target: < 65%</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">🔍</span>
+                            <span class="kpi-trend trend-up">↑ 37%</span>
+                        </div>
+                        <div class="kpi-title">Fraud Detection Rate</div>
+                        <div class="kpi-value">${formatPercent(dashboardData.kpis.fraudDetectionRate)}</div>
+                        <div class="kpi-subtitle">${dashboardData.kpis.fraudCases} cases flagged</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-icon">💵</span>
+                            <span class="kpi-trend trend-up">↑ 45%</span>
+                        </div>
+                        <div class="kpi-title">Fraud Amount Saved</div>
+                        <div class="kpi-value">${formatCurrency((dashboardData.kpis.fraudAmountSaved / 1000000).toFixed(2))}M</div>
+                        <div class="kpi-subtitle">AI-powered detection</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📈 Policy Growth Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="policyGrowthChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">💼 Premium Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="premiumDistChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3 class="chart-title">💰 Premium vs Claims Trend</h3>
+                            <div class="chart-filters">
+                                <button class="chart-filter-btn active">Monthly</button>
+                                <button class="chart-filter-btn">Quarterly</button>
+                                <button class="chart-filter-btn">Yearly</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="premiumClaimsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFraud() {
+            return `
+                <div class="ml-banner">
+                    <div class="ml-banner-content">
+                        <h3>🤖 Machine Learning Model Performance</h3>
+                        <p>Random Forest Classifier with 20 engineered features</p>
+                    </div>
+                    <div class="ml-banner-stats">
+                        <div class="ml-stat">
+                            <div class="ml-stat-value">${formatPercent(dashboardData.kpis.fraudDetectionRate)}</div>
+                            <div class="ml-stat-label">Accuracy</div>
+                        </div>
+                        <div class="ml-stat">
+                            <div class="ml-stat-value">${dashboardData.kpis.fraudCases}</div>
+                            <div class="ml-stat-label">Cases Flagged</div>
+                        </div>
+                        <div class="ml-stat">
+                            <div class="ml-stat-value">${formatCurrency((dashboardData.kpis.fraudAmountSaved / 1000000).toFixed(1))}M</div>
+                            <div class="ml-stat-label">Amount Saved</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">🔍 Fraud Detection Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="fraudTrendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📊 Fraud by Claim Type</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="fraudTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">⚠️ High-Risk Claims Requiring Investigation</h3>
+                        <input type="text" class="table-search" placeholder="Search claims...">
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Claim ID</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>ML Fraud Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dashboardData.fraud.highRiskClaims.map(claim => `
+                                <tr>
+                                    <td><strong>${claim.id}</strong></td>
+                                    <td>${claim.customer}</td>
+                                    <td>${claim.type}</td>
+                                    <td>${formatCurrency(claim.amount)}</td>
+                                    <td><span class="status-badge fraud-high">${claim.score}/10</span></td>
+                                    <td><span class="status-badge status-pending">${claim.status}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderAgents() {
+            return `
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3 class="table-title">🏆 Top Performing Agents</h3>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Agent Name</th>
+                                <th>Region</th>
+                                <th>Policies Sold</th>
+                                <th>Total Premium</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dashboardData.agents.topPerformers.map(agent => `
+                                <tr>
+                                    <td><strong>#${agent.rank}</strong></td>
+                                    <td>${agent.name}</td>
+                                    <td>${agent.region}</td>
+                                    <td>${agent.policies}</td>
+                                    <td>${formatCurrency(agent.premium)}</td>
+                                    <td>${agent.rating} ⭐</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderPolicies() {
+            return `
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📋 Policy Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="policyTypeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📊 Policy Status</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="policyStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderClaims() {
+            return `
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">🔧 Claims by Status</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="claimStatusChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">📊 Claims by Type</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="claimTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFinancial() {
+            return `
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Combined Ratio</div>
+                        <div class="kpi-value">${formatPercent(dashboardData.kpis.combinedRatio)}</div>
+                        <div class="kpi-subtitle">Target: < 100%</div>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3 class="chart-title">💰 Financial Performance</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="financialChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Chart Initialization Functions
+        function initOverviewCharts() {
+            const policyCtx = document.getElementById('policyGrowthChart');
+            if (policyCtx) {
+                charts.policyGrowth = new Chart(policyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dashboardData.trends.labels,
+                        datasets: [{
+                            label: 'New Policies',
+                            data: dashboardData.trends.policyGrowth,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            const premiumCtx = document.getElementById('premiumDistChart');
+            if (premiumCtx) {
+                charts.premiumDist = new Chart(premiumCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: dashboardData.policies.byType.labels,
+                        datasets: [{
+                            data: dashboardData.policies.byType.premiums,
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' }
+                        }
+                    }
+                });
+            }
+
+            const trendCtx = document.getElementById('premiumClaimsChart');
+            if (trendCtx) {
+                charts.premiumClaims = new Chart(trendCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dashboardData.trends.labels,
+                        datasets: [{
+                            label: 'Premium Revenue',
+                            data: dashboardData.trends.premiumTrend,
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)'
+                        }, {
+                            label: 'Claims Paid',
+                            data: dashboardData.trends.claimsTrend,
+                            backgroundColor: 'rgba(245, 101, 101, 0.8)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function initFraudCharts() {
+            const fraudCtx = document.getElementById('fraudTrendChart');
+            if (fraudCtx) {
+                charts.fraudTrend = new Chart(fraudCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dashboardData.trends.labels,
+                        datasets: [{
+                            label: 'Fraud Cases Detected',
+                            data: dashboardData.trends.fraudDetected,
+                            borderColor: '#f56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            const typeCtx = document.getElementById('fraudTypeChart');
+            if (typeCtx) {
+                charts.fraudType = new Chart(typeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dashboardData.claims.byType.labels,
+                        datasets: [{
+                            label: 'Claims by Type',
+                            data: dashboardData.claims.byType.data,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y'
+                    }
+                });
+            }
+        }
+
+        function initPolicyCharts() {
+            const typeCtx = document.getElementById('policyTypeChart');
+            if (typeCtx) {
+                charts.policyType = new Chart(typeCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: dashboardData.policies.byType.labels,
+                        datasets: [{
+                            data: dashboardData.policies.byType.counts,
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            const statusCtx = document.getElementById('policyStatusChart');
+            if (statusCtx) {
+                charts.policyStatus = new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dashboardData.policies.byStatus.labels,
+                        datasets: [{
+                            data: dashboardData.policies.byStatus.data,
+                            backgroundColor: ['#48bb78', '#ed8936', '#f56565', '#718096']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initClaimCharts() {
+            const statusCtx = document.getElementById('claimStatusChart');
+            if (statusCtx) {
+                charts.claimStatus = new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dashboardData.claims.byStatus.labels,
+                        datasets: [{
+                            data: dashboardData.claims.byStatus.data,
+                            backgroundColor: ['#fbbf24', '#f59e0b', '#fb923c', '#48bb78', '#f56565', '#667eea', '#718096']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            const typeCtx = document.getElementById('claimTypeChart');
+            if (typeCtx) {
+                charts.claimType = new Chart(typeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dashboardData.claims.byType.labels,
+                        datasets: [{
+                            data: dashboardData.claims.byType.data,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y'
+                    }
+                });
+            }
+        }
+
+        function initFinancialCharts() {
+            const finCtx = document.getElementById('financialChart');
+            if (finCtx) {
+                charts.financial = new Chart(finCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dashboardData.trends.labels,
+                        datasets: [{
+                            label: 'Premium Revenue',
+                            data: dashboardData.trends.premiumTrend,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Claims Paid',
+                            data: dashboardData.trends.claimsTrend,
+                            borderColor: '#f56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        // Initial load
+        loadTab('overview');
+
+        // Animate KPI values on load
+        setTimeout(() => {
+            document.querySelectorAll('.kpi-value').forEach(el => {
+                anime({
+                    targets: el,
+                    innerHTML: [0, el.textContent],
+                    round: 1,
+                    easing: 'easeInOutExpo',
+                    duration: 2000
+                });
+            });
+        }, 500);
+    </script>
+</body>
+</html>
